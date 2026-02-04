@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AL-Mehria Computer Academy Makhdoompur Pahoran</title>
+  <meta name="description" content="AL-Mehria Computer Academy Makhdoompur Pahoran – central page for students and doston. المہریہ کمپیوٹر اکیڈمی مخدوم پور پہوڑاں کا مرکزی صفحہ۔" />
+  <meta name="theme-color" content="#020617" />
+
+  <!-- Tailwind for styling (CDN). Keeps things simple and future-friendly. -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+    }
+    /* Admin drawer zoom wrapper (font/size zoom ke liye) */
+    .admin-zoom-wrapper {
+      transform-origin: top left;
+    }
+    /* Mic listening state (button red jab mic sun raha ho) */
+    .mic-active {
+      background-color: #dc2626 !important; /* red-600 */
+      border-color: #fecaca !important;
+      color: #ffffff !important;
+    }
+    /* Magical animated gradient for right frame border */
+    .magic-gradient {
+      background-image: linear-gradient(
+        45deg,
+        #22c55e,
+        #22d3ee,
+        #6366f1,
+        #e879f9,
+        #f97316,
+        #ef4444,
+        #ec4899,
+        #a855f7,
+        #22c55e,
+        #22d3ee,
+        #6366f1,
+        #e879f9,
+        #f97316,
+        #ef4444,
+        #ec4899,
+        #a855f7
+      );
+      background-size: 400% 400%;
+      animation: gradientSlide 16s ease-in-out infinite;
+    }
+    @keyframes gradientSlide {
+      0% { background-position: 50% 0%; }
+      50% { background-position: 50% 100%; }
+      100% { background-position: 50% 0%; }
+    }
+    /* Snake-style vertical text animation for borders */
+    .snake-right,
+    .snake-left {
+      animation: snakeFloat 8s ease-in-out infinite alternate;
+    }
+    @keyframes snakeFloat {
+      0% { transform: translateY(-6px); }
+      50% { transform: translateY(6px); }
+      100% { transform: translateY(-6px); }
+    }
+    /* Colorful animated gradient for academy name */
+    .academy-gradient {
+      background-image: linear-gradient(
+        90deg,
+        #22c55e,
+        #22d3ee,
+        #6366f1,
+        #e879f9,
+        #f97316,
+        #ef4444,
+        #ec4899,
+        #a855f7
+      );
+      background-size: 200% 200%;
+      animation: academyGradient 10s ease-in-out infinite alternate;
+    }
+    @keyframes academyGradient {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+    /* Ramzan badge + panel styling */
+    .ramzan-badge {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      border: 1px solid rgba(52, 211, 153, 0.7); /* emerald-400 */
+      background: linear-gradient(90deg, rgba(16,185,129,0.15), rgba(56,189,248,0.15));
+      color: #6ee7b7; /* emerald-300 */
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-white">
+
+  <div class="h-screen flex flex-col">
+    <!-- Header (Bismillah + digital clock + namaz summary) -->
+    <header class="w-full bg-slate-950/90 border-b border-slate-800 px-4 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center justify-center sm:justify-start gap-2">
+        <!-- Ramzan Badge / Toggle (left of Bismillah) -->
+        <button
+          id="ramzanToggle"
+          type="button"
+          class="ramzan-badge hidden sm:inline-flex items-center gap-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-emerald-400"
+        >
+          🌙 رمضان
+        </button>
+        <div class="flex flex-col items-center sm:items-start">
+          <h1 id="secretAdminTrigger" class="text-xl sm:text-2xl md:text-3xl font-semibold tracking-wide">
+            بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+          </h1>
+        </div>
+      </div>
+      <div class="flex flex-col items-center sm:items-end text-[10px] sm:text-xs text-emerald-200">
+        <div id="digitalClock" class="font-mono tracking-widest"></div>
+        <div id="prayerSummary" class="mt-0.5 text-[9px] sm:text-[10px] text-emerald-300 text-center sm:text-right"></div>
+      </div>
+    </header>
+
+    <!-- Ramzan panel (visible by default, toggle se hide/show) -->
+    <div
+      id="ramzanPanel"
+      class="w-full bg-slate-950/95 border-b border-slate-800 px-4 py-3 text-[10px] sm:text-xs text-emerald-100"
+    >
+      <div class="max-w-4xl mx-auto flex flex-col sm:flex-row gap-3 sm:items-start sm:justify-between">
+        <div>
+          <div class="flex items-center gap-2 text-emerald-300 font-semibold mb-1">
+            <span>🌙 رمضان کیلنڈر</span>
+            <span id="ramzanTodayLabel" class="text-[9px] sm:text-[10px] text-emerald-400"></span>
+          </div>
+          <p class="text-[10px] sm:text-xs text-emerald-200 mb-1">
+            نیچے آج کے سحری اور افطار کا وقت خود سے لکھ سکتے ہیں (اپنے شہر کے مطابق):
+          </p>
+          <div class="flex flex-wrap gap-2 text-[10px] sm:text-xs">
+            <label class="flex items-center gap-1">
+              <span>سحری:</span>
+              <input
+                id="ramzanSehri"
+                type="text"
+                class="w-16 rounded border border-emerald-500/60 bg-slate-900 px-1 py-0.5 text-[10px]"
+                placeholder="مثلاً 4:10"
+              />
+            </label>
+            <label class="flex items-center gap-1">
+              <span>افطار:</span>
+              <input
+                id="ramzanIftar"
+                type="text"
+                class="w-16 rounded border border-emerald-500/60 bg-slate-900 px-1 py-0.5 text-[10px]"
+                placeholder="مثلاً 6:45"
+              />
+            </label>
+          </div>
+        </div>
+        <div class="sm:text-right text-[10px] sm:text-xs text-slate-300">
+          <p class="mb-1">
+            یہ کیلنڈر صرف آپ کے لئے ہے (localStorage میں save ہوتا ہے)۔
+          </p>
+          <p>
+            ہر شہر کے سحری/افطار کے اوقات مختلف ہوتے ہیں، اس لئے براہِ کرم اپنے علاقائی
+            مستند ٹائم ٹیبل کے مطابق یہاں وقت لکھیں۔
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main: academy landing (no iframe, GitHub-safe) -->
+    <main class="flex-1 flex items-center justify-center px-4 py-6">
+      <div class="max-w-4xl w-full grid gap-6 md:grid-cols-2 items-center">
+        <!-- Left: Academy Text -->
+        <div class="space-y-3 text-center md:text-left">
+          <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold">
+            <span class="academy-gradient bg-clip-text text-transparent drop-shadow">
+              Welcome to AL-Mehria Computer Academy
+            </span>
+          </h2>
+          <p class="text-xs sm:text-sm md:text-base font-semibold text-emerald-200 drop-shadow leading-relaxed">
+            <span class="block">Makhdoompur Pahoran</span>
+            <span class="block">Instructor Muhammad Kashif Ismail</span>
+            <span class="mt-1 inline-block rounded-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 px-3 py-1 text-sm sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-wide shadow-lg shadow-amber-900/40">
+              0302 7822058
+            </span>
+          </p>
+          <p class="text-lg md:text-xl font-semibold text-emerald-100">
+            خوش آمدید
+          </p>
+          <p class="text-xs sm:text-sm md:text-base text-emerald-100 leading-relaxed">
+            <span class="block text-base sm:text-lg md:text-2xl font-bold">
+              المہریہ کمپیوٹر اکیڈمی مخدوم پور پہوڑاں
+            </span>
+            <span class="block">انسٹرکٹر کاشف اسماعیل</span>
+            <span class="mt-1 inline-block rounded-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 px-3 py-1 text-sm sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-wide shadow-lg shadow-amber-900/40">
+              0302 7822058
+            </span>
+          </p>
+          <div class="mt-4 flex flex-wrap items-center justify-center md:justify-start gap-2">
+            <a
+              id="openArenaButton"
+              href="https://019c18fe-02e5-7e9f-8f7d-2b3c635e37b7.arena.site/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base font-semibold text-white shadow-lg shadow-emerald-900/50 hover:bg-emerald-500 hover:scale-[1.02] transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+            >
+              🚀 Academy App kholen
+            </a>
+            <a
+              id="whatsappButton"
+              href="https://wa.me/923027822058"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center rounded-xl bg-emerald-500 px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-emerald-900/40 hover:bg-emerald-400 hover:scale-[1.02] transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+            >
+              💬 WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Stylish 8-image AI Frame -->
+        <div class="relative max-w-sm mx-auto">
+          <!-- Animated magical gradient border -->
+          <div class="absolute -inset-1 rounded-3xl magic-gradient blur-lg opacity-80"></div>
+
+          <!-- Vertical snake text – English (right) -->
+          <div class="pointer-events-none absolute inset-y-4 -right-7 flex items-center snake-right">
+            <span class="text-[9px] font-semibold tracking-[0.3em] text-emerald-300 [writing-mode:vertical-rl] [text-orientation:mixed] drop-shadow">
+              AL-MEHRIA COMPUTER ACADEMY
+            </span>
+          </div>
+
+          <!-- Vertical snake text – Urdu (left) -->
+          <div class="pointer-events-none absolute inset-y-4 -left-7 flex items-center snake-left">
+            <span class="text-[10px] font-semibold text-emerald-200 [writing-mode:vertical-rl] [text-orientation:mixed] drop-shadow">
+              المہریہ کمپیوٹر اکیڈمی
+            </span>
+          </div>
+
+          <!-- Inner card with 8 AI-related images -->
+          <div class="relative grid grid-cols-2 gap-1 rounded-3xl border border-slate-700/80 bg-slate-900/95 p-2 shadow-xl">
+            <div class="aspect-[4/3] overflow-hidden rounded-2xl border border-slate-700/60 bg-slate-800">
+              <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=600&q=60" alt="AI Brain" class="h-full w-full object-cover" />
+            </div>
+            <div class="aspect-[4/3] overflow-hidden rounded-2xl border border-slate-700/60 bg-slate-800">
+              <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=60" alt="Code and AI" class="h-full w-full object-cover" />
+            </div>
+            <div class="aspect-[4/3] overflow-hidden rounded-2xl border border-slate-700/60 bg-slate-800">
+              <img src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=600&q=60" alt="Class with computers" class="h-full w-full object-cover" />
+            </div>
+            <div class="aspect-[4/3] overflow-hidden rounded-2xl border border-slate-700/60 bg-slate-800">
+              <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=600&q=60" alt="Team learning" class="h-full w-full object-cover" />
+            </div>
+            <div class="aspect-[4/3] overflow-hidden rounded-2xl border border-slate-700/60 bg-slate-800">
+              <img src="https://images.unsplash.com/photo-1535223289827-42f1e9919769?auto=format&fit=crop&w=600&q=60" alt="AI robot" class="h-full w-full object-cover" />
+            </div>
+            <div class="aspect-[4/3] overflow-hidden rounded-2xl border border-slate-700/60 bg-slate-800">
+              <img src="https://images.unsplash.com/photo-1581090700227-1e37b190418e?auto=format&fit=crop&w=600&q=60" alt="Circuit & AI" class="h-full w-full object-cover" />
+            </div>
+            <div class="aspect-[4/3] overflow-hidden rounded-2xl border border-slate-700/60 bg-slate-800">
+              <img src="https://images.unsplash.com/photo-1581090700227-1e37b190418e?auto=format&fit=crop&w=600&q=60" alt="Learning tech" class="h-full w-full object-cover" />
+            </div>
+            <div class="aspect-[4/3] overflow-hidden rounded-2xl border border-slate-700/60 bg-slate-800">
+              <img src="https://images.unsplash.com/photo-1580894908361-967195033215?auto=format&fit=crop&w=600&q=60" alt="Future classroom" class="h-full w-full object-cover" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full bg-slate-950/90 border-t border-slate-800 px-4 py-1 text-[10px] sm:text-xs text-slate-500 flex items-center justify-between gap-2">
+      <span>Version: 1.0 (single master file)</span>
+      <span class="hidden sm:inline">Sab doston ko hamesha isi website ka link bhejein. Aap sirf yahan file update karenge to sab ke liye nayi version automatic ho jaayega.</span>
+    </footer>
+  </div>
+
+  <script>
+    // === CONFIGURABLE CONSTANTS (ADMIN PANEL SE BHI DIKHEGA) ===
+    var DEFAULT_ARENA_URL = 'https://019c18fe-02e5-7e9f-8f7d-2b3c635e37b7.arena.site/';
+    var CURRENT_VERSION = '1.0';
+    var CONTROL_PANEL_PASSWORD = '7890'; // Sirf aap ke liye, zarurat par change kar sakte hain
+
+    // Admin password modal create + logic
+    function openPasswordPrompt() {
+      var existing = document.getElementById('adminPasswordOverlay');
+      if (existing) {
+        existing.classList.remove('hidden');
+        return;
+      }
+
+      var overlay = document.createElement('div');
+      overlay.id = 'adminPasswordOverlay';
+      overlay.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/70';
+
+      overlay.innerHTML = `
+        <div class="w-full max-w-xs rounded-lg bg-slate-900 border border-slate-700 p-4 shadow-xl">
+          <h2 class="mb-2 text-sm font-semibold text-slate-100">Admin Control Panel</h2>
+          <label class="mb-1 block text-[11px] font-medium text-slate-300" for="adminPasswordInput">Password</label>
+          <input id="adminPasswordInput" type="password" class="mb-3 w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-xs text-slate-100 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500" placeholder="Password" />
+          <div id="adminPasswordError" class="mb-2 text-[11px] text-red-400 hidden">Galat password. Dubara koshish karein.</div>
+          <div class="flex items-center justify-end gap-2 text-[11px]">
+            <button id="adminPasswordCancel" class="rounded border border-slate-700 px-2 py-1 text-slate-300 hover:bg-slate-800">Cancel</button>
+            <button id="adminPasswordSubmit" class="rounded bg-emerald-600 px-3 py-1 font-semibold text-white hover:bg-emerald-500">Unlock</button>
+          </div>
+        </div>`;
+
+      document.body.appendChild(overlay);
+
+      function closeOverlay() {
+        overlay.classList.add('hidden');
+      }
+
+      var input = document.getElementById('adminPasswordInput');
+      var error = document.getElementById('adminPasswordError');
+      var btnCancel = document.getElementById('adminPasswordCancel');
+      var btnSubmit = document.getElementById('adminPasswordSubmit');
+
+      btnCancel.addEventListener('click', function () {
+        closeOverlay();
+      });
+
+      btnSubmit.addEventListener('click', function () {
+        var val = input.value || '';
+        if (val === CONTROL_PANEL_PASSWORD) {
+          error.classList.add('hidden');
+          // always require password on each open
+          closeOverlay();
+          openAdminPanelDrawer();
+        } else {
+          error.classList.remove('hidden');
+        }
+      });
+
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          btnSubmit.click();
+        }
+      });
+
+      setTimeout(function () {
+        input.focus();
+      }, 50);
+    }
+
+    // Admin drawer (right side) creation
+    function ensureAdminDrawerExists() {
+      if (document.getElementById('adminDrawer')) return;
+
+      var drawer = document.createElement('aside');
+      drawer.id = 'adminDrawer';
+      drawer.className = 'fixed inset-y-0 right-0 z-40 w-full max-w-md translate-x-full transform bg-slate-950/95 border-l border-slate-800 shadow-xl transition-transform duration-300 ease-in-out overflow-y-auto';
+
+      drawer.innerHTML = `
+        <div class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-800 bg-slate-950/95 px-3 py-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-xs font-semibold text-slate-100">Admin Control Panel</h2>
+            <div class="flex items-center gap-1 text-[10px] text-slate-400">
+              <button id="adminZoomOut" class="rounded border border-slate-700 px-1 text-[10px] hover:bg-slate-800">A-</button>
+              <span id="adminZoomLabel">100%</span>
+              <button id="adminZoomIn" class="rounded border border-slate-700 px-1 text-[10px] hover:bg-slate-800">A+</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-[10px] text-slate-300 mr-2">
+            <span class="hidden sm:inline">Mic language:</span>
+            <button id="micLangEn" class="rounded border border-slate-700 px-2 py-0.5 hover:bg-slate-800 data-[active=true]:bg-emerald-600 data-[active=true]:border-emerald-400 data-[active=true]:text-white" data-active="true">EN</button>
+            <button id="micLangUr" class="rounded border border-slate-700 px-2 py-0.5 hover:bg-slate-800 data-[active=true]:bg-emerald-600 data-[active=true]:border-emerald-400 data-[active=true]:text-white">UR</button>
+            <button id="micLangPa" class="rounded border border-slate-700 px-2 py-0.5 hover:bg-slate-800 data-[active=true]:bg-emerald-600 data-[active=true]:border-emerald-400 data-[active=true]:text-white">PA</button>
+          </div>
+          <button id="adminDrawerClose" class="rounded-full border border-slate-700 bg-slate-900/80 p-1 text-slate-400 hover:text-white hover:border-slate-500">
+            <span class="sr-only">Close</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
+              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+          </button>
+        </div>
+        <div class="admin-zoom-wrapper space-y-4 px-3 py-3 text-[11px] text-slate-200">
+
+          <!-- QUICK ACTIONS BOX (sabse upar) -->
+          <section class="rounded-lg border-2 border-violet-500 bg-violet-950/50 p-3">
+            <h3 class="mb-2 text-xs font-bold tracking-wide text-violet-300 uppercase">⚡ Quick Actions</h3>
+            <p class="mb-3 text-[11px] text-slate-300">Yahan se aap turant backup le sakte hain, cloud par save kar sakte hain, ya local data manage kar sakte hain.</p>
+            <div class="grid grid-cols-2 gap-2 mb-3">
+              <button id="quickDownloadBackup" class="rounded bg-violet-600 px-2 py-1.5 text-[11px] font-semibold text-white hover:bg-violet-500 flex items-center justify-center gap-1">
+                <span>📥</span> Download Backup
+              </button>
+              <button id="quickImportBackup" class="rounded border border-violet-500 px-2 py-1.5 text-[11px] font-semibold text-violet-200 hover:bg-violet-900/50 flex items-center justify-center gap-1">
+                <span>📤</span> Import Backup
+              </button>
+              <button id="quickOpenDrive" class="rounded border border-violet-500 px-2 py-1.5 text-[11px] font-semibold text-violet-200 hover:bg-violet-900/50 flex items-center justify-center gap-1">
+                <span>☁️</span> Google Drive
+              </button>
+              <button id="quickClearData" class="rounded border border-red-500 px-2 py-1.5 text-[11px] font-semibold text-red-300 hover:bg-red-900/30 flex items-center justify-center gap-1">
+                <span>🗑️</span> Clear Local Data
+              </button>
+            </div>
+            <input type="file" id="quickImportFile" accept=".json" class="hidden" />
+            <div id="quickActionStatus" class="text-[10px] text-violet-300 mb-2"></div>
+            <div class="rounded border border-violet-500/50 bg-violet-900/30 px-2 py-2 text-[10px] text-slate-300">
+              <p class="font-semibold text-violet-200 mb-1">🌐 Remote Access (kisi bhi jagah se)</p>
+              <p>Deployment ke baad aap duniya me kahin se bhi apni site ko remotely control kar sakte hain:</p>
+              <ol class="list-decimal pl-4 mt-1 space-y-0.5">
+                <li>Browser me apni deployed site kholen</li>
+                <li>"Deployment Login" dabayein → password daalein</li>
+                <li>Admin panel khul jayega – changes karein</li>
+                <li>"Download updated index.html" → nayi file lein</li>
+                <li>Hosting pe purani file replace karein → sab ke liye update!</li>
+              </ol>
+            </div>
+          </section>
+
+          <!-- SMS Generator Box -->
+          <section class="rounded border border-slate-800 bg-slate-900/70 p-3">
+            <h3 class="mb-2 text-xs font-semibold text-amber-400">SMS Generator</h3>
+            <p class="mb-2 text-[11px] text-slate-400">Yahan par aap 1 baar SMS / short message likh sakte hain, phir ise copy karke 500 ya 10,000 doston ko WhatsApp / SMS / email se bhej sakte hain.</p>
+            <div class="mb-2">
+              <label class="mb-1 block text-[10px] font-medium text-slate-300" for="adminSmsText">SMS / Broadcast text</label>
+              <textarea id="adminSmsText" class="h-24 w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-100 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="Yahan apna SMS / chhota message likhein..."></textarea>
+            </div>
+            <div class="mb-2 flex flex-wrap items-center gap-2 text-[10px]">
+              <span class="font-semibold text-amber-300">Parents templates:</span>
+              <button id="smsTplAttendance" class="rounded border border-amber-500 px-2 py-0.5 text-[10px] text-amber-200 hover:bg-amber-900/40">Attendance</button>
+              <button id="smsTplFees" class="rounded border border-amber-500 px-2 py-0.5 text-[10px] text-amber-200 hover:bg-amber-900/40">Fee Reminder</button>
+              <button id="smsTplTest" class="rounded border border-amber-500 px-2 py-0.5 text-[10px] text-amber-200 hover:bg-amber-900/40">Test / Exam</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="adminSmsCopy" class="rounded bg-amber-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-amber-500">Copy SMS Text</button>
+                <button id="adminSmsMic" class="rounded border border-amber-500 px-3 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/10">🎤 Mic</button>
+              </div>
+              <span id="adminSmsStatus" class="text-[10px] text-slate-400"></span>
+            </div>
+          </section>
+
+          <!-- Short Help -->
+          <section class="rounded border border-slate-800 bg-slate-900/70 p-3">
+            <h3 class="mb-2 text-xs font-semibold text-slate-100">How to deploy (Step-by-step)</h3>
+            <ol class="list-decimal space-y-1 pl-4 text-[11px] text-slate-300">
+              <li>Upar URL aur version set karein.</li>
+              <li>"Download updated index.html" button dabakar file download karein.</li>
+              <li>Apne hosting / server par purani index.html ko is nayi file se replace karein.</li>
+              <li>Sab doston ko sirf website ka link use karne ko kahe, file forward na karein.</li>
+            </ol>
+          </section>
+
+          <!-- Long-term notes (sirf admin ke liye) -->
+          <section class="rounded border border-slate-800 bg-slate-900/70 p-3">
+            <h3 class="mb-2 text-xs font-semibold text-emerald-300">Long-term notes (10–15 saal ke liye)</h3>
+            <ul class="list-disc space-y-1 pl-4 text-[11px] text-slate-300">
+              <li>Ye file sirf main site ko button se nayi tab me kholti hai. DEFAULT_ARENA_URL constant aur button ke href me URL same rakhein.</li>
+              <li>Admin panel sirf is drawer me hai (Deployment Login + password se khulta hai). Normal users ko sirf simple landing page dikhai deta hai.</li>
+              <li>Agar kabhi URL change ho, to yahan se naya URL daal kar updated index.html download karein aur hosting par purani file replace karein.</li>
+              <li>Backup ke liye is index.html ko USB, Google Drive, email, GitHub, etc. par save karke rakhein.</li>
+              <li>Future me koi bhi hosting use karein, sirf is index.html ko upload karne se landing + admin panel chal padega.</li>
+            </ul>
+          </section>
+
+          <!-- Urdu Help / Read Me -->
+          <section class="rounded border border-slate-800 bg-slate-900/70 p-3">
+            <h3 class="mb-2 text-xs font-semibold text-emerald-200">استعمال کا طریقہ (اردو ریڈ می)</h3>
+            <p class="mb-1 text-[11px] text-slate-300">
+              یہ ایڈمن کنٹرول پینل صرف آپ کے لئے ہے۔ عام یوزر کو صرف اوپر والا پیج (سائٹ) نظر آتا ہے۔
+            </p>
+            <ul class="list-disc space-y-1 pl-4 text-[11px] text-slate-300">
+              <li><span class="font-semibold">Quick Actions:</span> فوری بیک اپ ڈاؤن لوڈ، امپورٹ، گوگل ڈرائیو، اور لوکل ڈیٹا صاف کرنے کے بٹن۔</li>
+              <li><span class="font-semibold">SMS Generator:</span> ایک دفعہ پیغام لکھیں، "Copy SMS Text" دبائیں، پھر WhatsApp/SMS/ای میل میں پیسٹ کر دیں۔</li>
+              <li><span class="font-semibold">BLUE BOX (Mic):</span> مائیک سے بولیں، آپ کی آواز ٹیکسٹ میں بدل جائے گی۔</li>
+              <li><span class="font-semibold">Deployment Box:</span> جب بھی مین سائٹ کا لنک، ورژن نمبر یا فوٹر میسج بدلنا ہو تو یہاں سے چینج کریں۔</li>
+              <li><span class="font-semibold">بیک اپ:</span> Quick Actions سے JSON بیک اپ ڈاؤن لوڈ کریں، Google Drive میں رکھیں۔</li>
+              <li><span class="font-semibold">پاس ورڈ:</span> Deployment Box میں نیا پاس ورڈ لکھ کر نئی index.html ڈاؤن لوڈ کریں۔</li>
+            </ul>
+          </section>
+
+          <!-- Auto Change Log / Notes (Urdu + English) -->
+          <section class="rounded border border-slate-800 bg-slate-900/70 p-3">
+            <h3 class="mb-2 text-xs font-semibold text-indigo-300">Change Log / Notes (خلاصہ تبدیلیاں)</h3>
+            <p class="mb-1 text-[11px] text-slate-300">
+              ہر دفعہ جب بھی آپ Deployment Box سے نیا ورژن بنائیں، یہاں دو لائن میں لکھ دیں کہ کیا چینج کیا ہے۔
+            </p>
+            <textarea id="adminChangeLog" class="h-20 w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder="مثال: Version 1.1 – نیا URL لگایا، فوٹر میسج اپڈیٹ کیا۔"></textarea>
+          </section>
+
+          <!-- English → Urdu Notes to PDF Helper Box -->
+          <section class="rounded border border-slate-800 bg-slate-900/70 p-3">
+            <h3 class="mb-2 text-xs font-semibold text-sky-300">English → Urdu Notes to PDF (مددگار باکس)</h3>
+            <p class="mb-2 text-[11px] text-slate-300">
+              اگر آپ نے انٹرنیٹ یا کسی ایپ سے انگلش میں نوٹس لئے ہیں تو انہیں یہاں پیسٹ کریں، پھر گوگل ٹرانسلیٹ سے اردو بنائیں، اور آخر میں اردو ٹیکسٹ کو پی ڈی ایف میں سیو کریں۔</p>
+            <div class="mb-2">
+              <label for="adminEngNotes" class="mb-1 block text-[10px] font-medium text-slate-200">English notes (copy/paste from web)</label>
+              <textarea id="adminEngNotes" class="h-20 w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-100 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500" placeholder="Yahan English notes paste karein..."></textarea>
+              <div class="mt-1 flex items-center gap-2 text-[10px]">
+                <button id="adminOpenTranslate" class="rounded border border-sky-500 px-2 py-0.5 text-sky-300 hover:bg-sky-900/40">🌐 Google Translate (EN → UR)</button>
+                <span class="text-slate-400">Naye tab me Urdu translation khulegi.</span>
+              </div>
+            </div>
+            <div class="mb-2">
+              <label for="adminUrduNotes" class="mb-1 block text-[10px] font-medium text-slate-200">Urdu notes (final)</label>
+              <textarea id="adminUrduNotes" class="h-24 w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-100 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500" placeholder="Yahan final Urdu text likhen ya paste karein..."></textarea>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[10px]">
+              <button id="adminUrduPdf" class="rounded bg-sky-600 px-3 py-1 font-semibold text-white hover:bg-sky-500">📄 Urdu PDF / Print</button>
+              <span id="adminPdfStatus" class="text-slate-400"></span>
+            </div>
+            <p class="mt-1 text-[10px] text-slate-400">
+              نوٹ: PDF بنانے کیلئے براہِ راست براؤزر کا پرنٹ ڈائیلاگ کھلے گا، آپ "Save as PDF" منتخب کر کے فائل سیو کر سکتے ہیں۔</p>
+          </section>
+
+          <!-- Voice Notes / Blue Box -->
+          <section class="rounded border border-sky-500 bg-sky-950/80 p-3">
+            <h3 class="mb-2 text-xs font-semibold tracking-wide text-sky-300 uppercase">🎤 BLUE BOX – Voice Notes</h3>
+            <p class="mb-2 text-[11px] text-slate-200 font-medium">
+              Mic se bol kar apne deployment notes, messages ya next version ke liye instructions record karein.
+            </p>
+            <div class="mb-2 flex flex-wrap items-center gap-2 text-[11px]">
+              <button id="adminVoiceStart" class="rounded bg-sky-600 px-3 py-1 font-semibold text-white hover:bg-sky-500">
+                🎤 Mic Start
+              </button>
+              <button id="adminVoiceStop" class="rounded border border-sky-500 px-3 py-1 font-semibold text-sky-200 hover:bg-sky-900">
+                ⏹️ Stop
+              </button>
+              <button id="adminVoiceClear" class="rounded border border-slate-600 px-3 py-1 text-slate-200 hover:bg-slate-800">
+                🗑️ Clear
+              </button>
+              <span id="adminVoiceStatus" class="text-[10px] text-slate-400"></span>
+            </div>
+            <textarea id="adminVoiceNotes" class="h-28 w-full rounded border border-slate-700 bg-slate-900/80 px-2 py-1 text-[11px] text-slate-100 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500" placeholder="Yahan aapki awaaz se likha hua text aayega..."></textarea>
+            <p class="mt-2 text-[10px] text-slate-400">
+              Note: Voice recognition Chrome / Edge me behtar chal sakti hai. Agar mic na chale to manually likh sakte hain.
+            </p>
+          </section>
+
+          <!-- Students & Teachers Control Box -->
+          <section class="rounded border border-fuchsia-500 bg-fuchsia-950/70 p-3">
+            <h3 class="mb-2 text-xs font-semibold tracking-wide text-fuchsia-300 uppercase">👥 Students & Teachers Control Box</h3>
+            <p class="mb-2 text-[11px] text-slate-200">
+              Yahan aap apne students aur teachers ke bare me short notes, ideas aur important points likh kar rakh sakte hain. Ye sirf aap ke liye hai (admin panel ke andar), localStorage me save hota hai.
+            </p>
+            <div class="mb-2 grid grid-cols-1 gap-2">
+              <div>
+                <label class="mb-1 block text-[10px] font-medium text-slate-200" for="adminStudentsList">Students list / ideas</label>
+                <textarea id="adminStudentsList" class="h-24 w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-100 focus:border-fuchsia-500 focus:outline-none focus:ring-1 focus:ring-fuchsia-500" placeholder="Yahan students ke naam, batch, ideas, strength, etc. likh sakte hain..."></textarea>
+                <div class="mt-1 flex items-center gap-2 text-[10px] text-slate-300">
+                  <button id="adminStudentsListMic" class="rounded border border-fuchsia-400 px-2 py-0.5 hover:bg-fuchsia-900/40">🎤 Mic</button>
+                  <span id="adminStudentsListStatus"></span>
+                </div>
+              </div>
+              <div>
+                <label class="mb-1 block text-[10px] font-medium text-slate-200" for="adminTeachersList">Teachers list / zimmedariyan</label>
+                <textarea id="adminTeachersList" class="h-24 w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-100 focus:border-fuchsia-500 focus:outline-none focus:ring-1 focus:ring-fuchsia-500" placeholder="Yahan teachers ke naam, subjects, duty, timing, etc. likh sakte hain..."></textarea>
+                <div class="mt-1 flex items-center gap-2 text-[10px] text-slate-300">
+                  <button id="adminTeachersListMic" class="rounded border border-fuchsia-400 px-2 py-0.5 hover:bg-fuchsia-900/40">🎤 Mic</button>
+                  <span id="adminTeachersListStatus"></span>
+                </div>
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="mb-1 block text-[10px] font-medium text-slate-200" for="adminBroadcastLinks">Important links (WhatsApp groups / check-in links)</label>
+              <textarea id="adminBroadcastLinks" class="h-20 w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-100 focus:border-fuchsia-500 focus:outline-none focus:ring-1 focus:ring-fuchsia-500" placeholder="Yahan un links ko likh sakte hain jo aap students/teachers ko broadcast karte hain (WhatsApp group link, Google Form, Zoom/Meet link, etc.)"></textarea>
+              <div class="mt-1 flex items-center gap-2 text-[10px] text-slate-300">
+                <button id="adminBroadcastLinksMic" class="rounded border border-fuchsia-400 px-2 py-0.5 hover:bg-fuchsia-900/40">🎤 Mic</button>
+                <span id="adminBroadcastLinksStatus"></span>
+              </div>
+            </div>
+            <p class="mt-1 text-[10px] text-fuchsia-200">
+              Note: Ye sirf aap ke personal management ke liye hai. Saara data is browser ke localStorage me save hota hai. Backup ke liye Quick Actions se JSON export karke Google Drive / Gmail me rakh sakte hain.
+            </p>
+          </section>
+
+          <!-- Students DB Pro: Profiles • Attendance • Fees -->
+          <section class="rounded border-2 border-rose-500 bg-rose-950/60 p-3">
+            <h3 class="mb-2 text-xs font-bold tracking-wide text-rose-300 uppercase">📚 Students Database – Profiles • Attendance • Fees</h3>
+            <p class="mb-2 text-[11px] text-rose-100">Yahan se aap students ka proper record rakh sakte hain: profile, attendance, fees aur diploma photo. Data localStorage me save hota hai aur Quick Actions backup me include hota hai.</p>
+
+            <div class="mb-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div class="sm:col-span-2 flex items-center gap-2">
+                <input id="stdSearch" type="text" class="w-full rounded border border-rose-500/60 bg-slate-800 px-2 py-1 text-[11px] text-slate-100 focus:border-rose-400 focus:outline-none focus:ring-1 focus:ring-rose-400" placeholder="Search by name / phone / ID" />
+                <button id="stdNewBtn" class="rounded bg-rose-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-rose-500">+ New</button>
+                <button id="stdDeleteBtn" class="rounded border border-rose-400 px-2 py-1 text-[11px] text-rose-200 hover:bg-rose-900/40">Delete</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="stdExportBtn" class="rounded border border-rose-400 px-2 py-1 text-[11px] text-rose-200 hover:bg-rose-900/40">Export Student</button>
+                <button id="stdImportBtn" class="rounded border border-rose-400 px-2 py-1 text-[11px] text-rose-200 hover:bg-rose-900/40">Import</button>
+                <input id="stdImportFile" type="file" accept="application/json" class="hidden" />
+              </div>
+            </div>
+
+            <div class="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div class="sm:col-span-1">
+                <div class="h-48 overflow-y-auto rounded border border-rose-400/40 bg-slate-900/60 p-2" id="stdList"></div>
+              </div>
+              <div class="sm:col-span-2">
+                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div>
+                    <label class="mb-0.5 block text-[10px]" for="stdId">Student ID</label>
+                    <div class="flex gap-1">
+                      <input id="stdId" type="text" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px]" placeholder="Auto or custom ID" />
+                      <button id="stdIdMic" type="button" class="shrink-0 rounded border border-rose-400 px-2 text-[10px] text-rose-100 hover:bg-rose-900/50">🎤</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="mb-0.5 block text-[10px]" for="stdName">Name</label>
+                    <div class="flex gap-1">
+                      <input id="stdName" type="text" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px]" />
+                      <button id="stdNameMic" type="button" class="shrink-0 rounded border border-rose-400 px-2 text-[10px] text-rose-100 hover:bg-rose-900/50">🎤</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="mb-0.5 block text-[10px]" for="stdFather">Father Name</label>
+                    <div class="flex gap-1">
+                      <input id="stdFather" type="text" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px]" />
+                      <button id="stdFatherMic" type="button" class="shrink-0 rounded border border-rose-400 px-2 text-[10px] text-rose-100 hover:bg-rose-900/50">🎤</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="mb-0.5 block text-[10px]" for="stdPhone">Phone / WhatsApp</label>
+                    <div class="flex gap-1">
+                      <input id="stdPhone" type="text" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px]" />
+                      <button id="stdPhoneMic" type="button" class="shrink-0 rounded border border-rose-400 px-2 text-[10px] text-rose-100 hover:bg-rose-900/50">🎤</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="mb-0.5 block text-[10px]" for="stdBatch">Batch / Class</label>
+                    <div class="flex gap-1">
+                      <input id="stdBatch" type="text" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px]" />
+                      <button id="stdBatchMic" type="button" class="shrink-0 rounded border border-rose-400 px-2 text-[10px] text-rose-100 hover:bg-rose-900/50">🎤</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="mb-0.5 block text-[10px]" for="stdJoinDate">Join Date</label>
+                    <div class="flex gap-1">
+                      <input id="stdJoinDate" type="date" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px]" />
+                      <button id="stdJoinDateMic" type="button" class="shrink-0 rounded border border-rose-400 px-2 text-[10px] text-rose-100 hover:bg-rose-900/50">🎤</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="mb-0.5 block text-[10px]" for="stdTotalFees">Total Fees</label>
+                    <div class="flex gap-1">
+                      <input id="stdTotalFees" type="number" step="0.01" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px]" />
+                      <button id="stdTotalFeesMic" type="button" class="shrink-0 rounded border border-rose-400 px-2 text-[10px] text-rose-100 hover:bg-rose-900/50">🎤</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="mb-0.5 block text-[10px]" for="stdNotes">Notes</label>
+                    <div class="flex gap-1">
+                      <input id="stdNotes" type="text" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px]" placeholder="Short note" />
+                      <button id="stdNotesMic" type="button" class="shrink-0 rounded border border-rose-400 px-2 text-[10px] text-rose-100 hover:bg-rose-900/50">🎤</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div class="rounded border border-rose-400/40 p-2">
+                    <div class="mb-1 text-[11px] font-semibold text-rose-200">Attendance</div>
+                    <div class="mb-1 flex items-center justify-between text-[10px]">
+                      <span>Total: <span id="attCountLabel">0</span></span>
+                      <button id="markPresentBtn" class="rounded bg-rose-600 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-rose-500">Mark Present (today)</button>
+                    </div>
+                    <div id="attendanceList" class="h-20 overflow-y-auto rounded border border-slate-700 bg-slate-900/60 p-1 text-[10px]"></div>
+                  </div>
+                  <div class="rounded border border-rose-400/40 p-2">
+                    <div class="mb-1 text-[11px] font-semibold text-rose-200">Fees</div>
+                    <div class="mb-1 grid grid-cols-2 gap-1 text-[10px]">
+                      <span>Paid: <span id="feesPaidLabel">0</span></span>
+                      <span class="text-right">Remain: <span id="feesRemainLabel">0</span></span>
+                    </div>
+                    <div class="mb-1 flex items-center gap-1">
+                      <input id="payAmount" type="number" step="0.01" placeholder="Amount" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[10px]" />
+                      <button id="payAmountMic" type="button" class="shrink-0 rounded border border-rose-400 px-2 text-[10px] text-rose-100 hover:bg-rose-900/50">🎤</button>
+                      <button id="addPaymentBtn" class="rounded border border-rose-400 px-2 py-1 text-[10px] text-rose-200 hover:bg-rose-900/40">Add</button>
+                    </div>
+                    <div class="mb-1 flex items-center justify-between text-[10px]">
+                      <button id="createFeeSmsBtn" class="rounded border border-rose-400 px-2 py-0.5 text-[10px] text-rose-100 hover:bg-rose-900/40">📩 Create Fee Reminder SMS</button>
+                    </div>
+                    <div id="paymentsList" class="h-20 overflow-y-auto rounded border border-slate-700 bg-slate-900/60 p-1 text-[10px]"></div>
+                  </div>
+                </div>
+
+                <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div class="rounded border border-rose-400/40 p-2">
+                    <div class="mb-1 text-[11px] font-semibold text-rose-200">Diploma / Photo</div>
+                    <input id="stdDiplomaFile" type="file" accept="image/*" class="mb-1 block w-full text-[10px]" />
+                    <img id="stdDiplomaPreview" alt="Preview" class="max-h-28 rounded border border-slate-700 bg-slate-900/60 object-contain" />
+                  </div>
+                  <div class="rounded border border-rose-400/40 p-2 text-[10px] text-rose-100">
+                    <div class="font-semibold">Tips (Long term)</div>
+                    <ul class="list-disc pl-4">
+                      <li>Images bahut bade na rakhein (compressed). LocalStorage ~5MB limit.</li>
+                      <li>Regular backup lein (Quick Actions → Download Backup).</li>
+                      <li>Per-student export se ek student ka JSON alag se rakh sakte hain.</li>
+                    </ul>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+            <div id="stdStatus" class="text-[10px] text-rose-200"></div>
+          </section>
+
+          <!-- Deployment Box (VERY CLEAR CARD) -->
+          <section class="rounded-lg border-2 border-emerald-500 bg-slate-900 p-4 shadow-lg">
+            <h3 class="mb-2 text-sm font-bold tracking-wide text-emerald-300 uppercase">
+              🚀 DEPLOYMENT BOX
+            </h3>
+            <div class="mb-3 rounded border border-emerald-500/60 bg-emerald-950/60 px-2 py-2 text-[11px] text-emerald-100">
+              Yehi aapka <span class="font-semibold">MAIN DEPLOYMENT BOX</span> hai. Yahan se URL, Title, Description, Version, Footer aur Password sab control hota hai.
+            </div>
+            <div class="mb-2">
+              <label class="mb-1 block text-[10px] font-medium text-slate-200" for="adminArenaUrl">Main Site URL</label>
+              <input id="adminArenaUrl" type="text" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-100 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500" placeholder="https://..." />
+            </div>
+            <div class="mb-2">
+              <label class="mb-1 block text-[10px] font-medium text-slate-200" for="adminSiteTitle">Site Title (browser tab)</label>
+              <input id="adminSiteTitle" type="text" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-100 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500" placeholder="AL-Mehria Computer Academy ..." />
+            </div>
+            <div class="mb-2">
+              <label class="mb-1 block text-[10px] font-medium text-slate-200" for="adminMetaDesc">Meta description (short)</label>
+              <input id="adminMetaDesc" type="text" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-100 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500" placeholder="Short description for Google/search" />
+            </div>
+            <div class="mb-2 grid grid-cols-2 gap-2">
+              <div>
+                <label class="mb-1 block text-[10px] font-medium text-slate-200" for="adminVersion">Version</label>
+                <input id="adminVersion" type="text" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-100 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500" placeholder="1.0" />
+              </div>
+              <div>
+                <label class="mb-1 block text-[10px] font-medium text-slate-200" for="adminFooterNote">Footer note (short)</label>
+                <input id="adminFooterNote" type="text" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-100 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500" placeholder="Short note" />
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="mb-1 block text-[10px] font-medium text-slate-200" for="adminPasswordNew">Admin password (next version)</label>
+              <input id="adminPasswordNew" type="password" class="w-full rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] text-slate-100 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500" placeholder="Blank = current password" />
+            </div>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="adminApplyLive" class="rounded bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white shadow hover:bg-emerald-500">
+                  ▶️ Apply Live
+                </button>
+                <button id="adminDeployMic" class="rounded border border-sky-500 px-3 py-1.5 text-[11px] font-semibold text-sky-300 hover:bg-sky-900/40">
+                  🎤 Mic
+                </button>
+              </div>
+              <button id="adminDownloadFile" class="rounded bg-emerald-700 border border-emerald-400 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-600">
+                📥 Download index.html
+              </button>
+            </div>
+          </section>
+        </div>
+      `;
+
+      document.body.appendChild(drawer);
+
+      var btnClose = document.getElementById('adminDrawerClose');
+      btnClose.addEventListener('click', function () {
+        drawer.classList.add('translate-x-full');
+      });
+
+      // Zoom controls for admin panel (eyesight friendly)
+      var zoomWrapper = drawer.querySelector('.admin-zoom-wrapper');
+      var zoomInBtn = document.getElementById('adminZoomIn');
+      var zoomOutBtn = document.getElementById('adminZoomOut');
+      var zoomLabel = document.getElementById('adminZoomLabel');
+      var currentZoom = 1.0;
+
+      // Mic language toggle buttons (EN / UR / PA)
+      var micLangEnBtn = document.getElementById('micLangEn');
+      var micLangUrBtn = document.getElementById('micLangUr');
+      var micLangPaBtn = document.getElementById('micLangPa');
+
+      // Global selected mic language (default English)
+      window.selectedMicLang = (function () {
+        try {
+          return localStorage.getItem('selectedMicLang') || 'en-US';
+        } catch (e) {
+          return 'en-US';
+        }
+      })();
+
+      function applyMicLangButtons() {
+        var lang = window.selectedMicLang || 'en-US';
+        if (micLangEnBtn) micLangEnBtn.dataset.active = (lang === 'en-US') ? 'true' : 'false';
+        if (micLangUrBtn) micLangUrBtn.dataset.active = (lang === 'ur-PK') ? 'true' : 'false';
+        if (micLangPaBtn) micLangPaBtn.dataset.active = (lang === 'pa-PK') ? 'true' : 'false';
+      }
+
+      function setMicLanguage(langCode) {
+        // Global variable update (logical selection)
+        window.selectedMicLang = langCode;
+        // Persist in localStorage
+        try {
+          localStorage.setItem('selectedMicLang', langCode);
+        } catch (e) {}
+        // Button UI state
+        applyMicLangButtons();
+        // Effective language for SpeechRecognition engine
+        // Punjabi (PA) ko hum engine ke liye Urdu (ur-PK) par map kar rahe hain,
+        // taa ke Pakistani style output mile, India wali Punjabi model na lage.
+        var effectiveLang = (langCode === 'pa-PK') ? 'ur-PK' : (langCode || 'en-US');
+        // Apply live to existing recognizers (BLUE BOX + SMS)
+        try {
+          if (typeof recognition !== 'undefined' && recognition) {
+            recognition.lang = effectiveLang;
+          }
+        } catch (e) {}
+        try {
+          if (typeof smsRecognition !== 'undefined' && smsRecognition) {
+            smsRecognition.lang = effectiveLang;
+          }
+        } catch (e) {}
+      }
+
+      if (micLangEnBtn) {
+        micLangEnBtn.addEventListener('click', function () { setMicLanguage('en-US'); });
+      }
+      if (micLangUrBtn) {
+        micLangUrBtn.addEventListener('click', function () { setMicLanguage('ur-PK'); });
+      }
+      if (micLangPaBtn) {
+        micLangPaBtn.addEventListener('click', function () { setMicLanguage('pa-PK'); });
+      }
+
+      applyMicLangButtons();
+
+      try {
+        var savedZoom = localStorage.getItem('adminZoomLevel');
+        if (savedZoom) {
+          currentZoom = parseFloat(savedZoom) || 1.0;
+        }
+      } catch (e) {}
+
+      function applyZoom() {
+        if (zoomWrapper) {
+          zoomWrapper.style.transform = 'scale(' + currentZoom + ')';
+        }
+        if (zoomLabel) {
+          zoomLabel.textContent = Math.round(currentZoom * 100) + '%';
+        }
+        try {
+          localStorage.setItem('adminZoomLevel', String(currentZoom));
+        } catch (e) {}
+      }
+
+      if (zoomInBtn) {
+        zoomInBtn.addEventListener('click', function () {
+          currentZoom = Math.min(1.6, currentZoom + 0.1);
+          applyZoom();
+        });
+      }
+      if (zoomOutBtn) {
+        zoomOutBtn.addEventListener('click', function () {
+          currentZoom = Math.max(0.8, currentZoom - 0.1);
+          applyZoom();
+        });
+      }
+      applyZoom();
+
+      // Initialize inputs with current values
+      var urlInput = document.getElementById('adminArenaUrl');
+      var titleInput = document.getElementById('adminSiteTitle');
+      var descInput = document.getElementById('adminMetaDesc');
+      var verInput = document.getElementById('adminVersion');
+      var footerInput = document.getElementById('adminFooterNote');
+      var pwdInput = document.getElementById('adminPasswordNew');
+      var changeLogArea = document.getElementById('adminChangeLog');
+
+      if (urlInput) urlInput.value = DEFAULT_ARENA_URL;
+      if (titleInput) {
+        var headTitle = document.querySelector('head > title');
+        titleInput.value = headTitle ? headTitle.textContent.trim() : '';
+      }
+      if (descInput) {
+        var metaDesc = document.querySelector('head > meta[name="description"]');
+        descInput.value = metaDesc ? (metaDesc.getAttribute('content') || '') : '';
+      }
+      if (verInput) verInput.value = CURRENT_VERSION;
+      if (footerInput) {
+        var footerSpan = document.querySelector('footer span:last-child');
+        footerInput.value = footerSpan ? footerSpan.textContent.trim() : '';
+      }
+      if (pwdInput) {
+        pwdInput.value = CONTROL_PANEL_PASSWORD;
+      }
+
+      // Load saved change log
+      if (changeLogArea) {
+        try {
+          var savedLog = localStorage.getItem('adminChangeLog');
+          if (savedLog) changeLogArea.value = savedLog;
+        } catch (e) {}
+        changeLogArea.addEventListener('input', function () {
+          try {
+            localStorage.setItem('adminChangeLog', changeLogArea.value || '');
+          } catch (e) {}
+        });
+      }
+
+      // ====== STUDENTS & TEACHERS LOCALSTORAGE ======
+      var studentsArea = document.getElementById('adminStudentsList');
+      var teachersArea = document.getElementById('adminTeachersList');
+      var linksArea = document.getElementById('adminBroadcastLinks');
+
+      try {
+        if (studentsArea) {
+          var savedStudents = localStorage.getItem('adminStudentsList');
+          if (savedStudents) studentsArea.value = savedStudents;
+          studentsArea.addEventListener('input', function () {
+            try { localStorage.setItem('adminStudentsList', studentsArea.value || ''); } catch (e) {}
+          });
+        }
+        if (teachersArea) {
+          var savedTeachers = localStorage.getItem('adminTeachersList');
+          if (savedTeachers) teachersArea.value = savedTeachers;
+          teachersArea.addEventListener('input', function () {
+            try { localStorage.setItem('adminTeachersList', teachersArea.value || ''); } catch (e) {}
+          });
+        }
+        if (linksArea) {
+          var savedLinks = localStorage.getItem('adminBroadcastLinks');
+          if (savedLinks) linksArea.value = savedLinks;
+          linksArea.addEventListener('input', function () {
+            try { localStorage.setItem('adminBroadcastLinks', linksArea.value || ''); } catch (e) {}
+          });
+        }
+      } catch (e) {}
+
+      // Mic buttons for Students & Teachers Control Box textareas
+      if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+        var SRNotes = window.SpeechRecognition || window.webkitSpeechRecognition;
+        function attachNotesMic(btnId, areaId, statusId) {
+          var btn = document.getElementById(btnId);
+          var area = document.getElementById(areaId);
+          var statusEl = statusId ? document.getElementById(statusId) : null;
+          if (!btn || !area) return;
+          btn.addEventListener('click', function () {
+            try {
+              var recog = new SRNotes();
+              var lang = window.selectedMicLang || 'en-US';
+              if (lang === 'pa-PK') lang = 'ur-PK';
+              recog.lang = lang;
+              recog.continuous = false;
+              recog.interimResults = false;
+              btn.classList.add('mic-active');
+              if (statusEl) statusEl.textContent = '🔴 Mic sun raha hai...';
+              recog.onresult = function (event) {
+                var transcript = '';
+                for (var i = event.resultIndex; i < event.results.length; i++) {
+                  transcript += event.results[i][0].transcript + ' ';
+                }
+                transcript = transcript.trim();
+                if (!transcript) return;
+                if (area.value && !area.value.endsWith('\n')) {
+                  area.value += '\n';
+                }
+                area.value += transcript;
+                try {
+                  var key = (areaId === 'adminStudentsList') ? 'adminStudentsList' : (areaId === 'adminTeachersList' ? 'adminTeachersList' : 'adminBroadcastLinks');
+                  localStorage.setItem(key, area.value || '');
+                } catch (e) {}
+              };
+              recog.onend = function () {
+                btn.classList.remove('mic-active');
+                if (statusEl) statusEl.textContent = '';
+              };
+              recog.onerror = function () {
+                btn.classList.remove('mic-active');
+                if (statusEl) statusEl.textContent = '❌ Mic error.';
+                setTimeout(function(){ if (statusEl) statusEl.textContent = ''; }, 2000);
+              };
+              recog.start();
+            } catch (e) {}
+          });
+        }
+        attachNotesMic('adminStudentsListMic','adminStudentsList','adminStudentsListStatus');
+        attachNotesMic('adminTeachersListMic','adminTeachersList','adminTeachersListStatus');
+        attachNotesMic('adminBroadcastLinksMic','adminBroadcastLinks','adminBroadcastLinksStatus');
+      }
+
+      // ====== STUDENTS DB PRO (Profiles • Attendance • Fees) ======
+      var stdState = {
+        list: [], // array of student objects
+        selectedId: null
+      };
+
+      function loadStudentsFromStorage() {
+        try {
+          var raw = localStorage.getItem('studentsDBPro');
+          if (raw) stdState.list = JSON.parse(raw) || [];
+        } catch (e) { stdState.list = []; }
+      }
+      function saveStudentsToStorage() {
+        try { localStorage.setItem('studentsDBPro', JSON.stringify(stdState.list)); } catch (e) {}
+      }
+
+      function renderStudentList(filter) {
+        var holder = document.getElementById('stdList');
+        if (!holder) return;
+        holder.innerHTML = '';
+        var items = stdState.list.slice();
+        if (filter) {
+          var q = filter.toLowerCase();
+          items = items.filter(function (s) {
+            return (s.id||'').toLowerCase().includes(q) || (s.name||'').toLowerCase().includes(q) || (s.phone||'').toLowerCase().includes(q);
+          });
+        }
+        if (!items.length) {
+          holder.innerHTML = '<div class="text-[10px] text-slate-400">No students yet</div>';
+          return;
+        }
+        items.forEach(function (s) {
+          var btn = document.createElement('button');
+          btn.className = 'block w-full text-left rounded px-2 py-1 text-[11px] hover:bg-rose-900/40';
+          btn.textContent = (s.name||'') + (s.batch? (' – '+s.batch): '') + (s.phone? (' • '+s.phone): '');
+          btn.addEventListener('click', function () { selectStudent(s.id); });
+          holder.appendChild(btn);
+        });
+      }
+
+      function uid() { return 'S' + Math.random().toString(36).slice(2,8).toUpperCase(); }
+
+      function clearStudentForm() {
+        ['stdId','stdName','stdFather','stdPhone','stdBatch','stdJoinDate','stdTotalFees','stdNotes'].forEach(function(id){
+          var el = document.getElementById(id); if (el) el.value='';
+        });
+        var attList = document.getElementById('attendanceList'); if (attList) attList.innerHTML='';
+        var payList = document.getElementById('paymentsList'); if (payList) payList.innerHTML='';
+        var prev = document.getElementById('stdDiplomaPreview'); if (prev) prev.src='';
+        var attCount = document.getElementById('attCountLabel'); if (attCount) attCount.textContent='0';
+        var paidLbl = document.getElementById('feesPaidLabel'); if (paidLbl) paidLbl.textContent='0';
+        var remLbl = document.getElementById('feesRemainLabel'); if (remLbl) remLbl.textContent='0';
+      }
+
+      function selectStudent(id) {
+        stdState.selectedId = id;
+        var s = stdState.list.find(function(x){ return x.id===id; });
+        if (!s) return;
+        var byId = function(i){ return document.getElementById(i); };
+        if (byId('stdId')) byId('stdId').value = s.id || '';
+        if (byId('stdName')) byId('stdName').value = s.name || '';
+        if (byId('stdFather')) byId('stdFather').value = s.father || '';
+        if (byId('stdPhone')) byId('stdPhone').value = s.phone || '';
+        if (byId('stdBatch')) byId('stdBatch').value = s.batch || '';
+        if (byId('stdJoinDate')) byId('stdJoinDate').value = s.joinDate || '';
+        if (byId('stdTotalFees')) byId('stdTotalFees').value = (s.totalFees!=null? s.totalFees: '');
+        if (byId('stdNotes')) byId('stdNotes').value = s.notes || '';
+        if (byId('stdDiplomaPreview')) byId('stdDiplomaPreview').src = s.diplomaDataUrl || '';
+
+        // attendance
+        var att = s.attendance || [];
+        var attList = document.getElementById('attendanceList');
+        if (attList) {
+          attList.innerHTML = '';
+          att.forEach(function(d){
+            var div = document.createElement('div');
+            div.textContent = d;
+            attList.appendChild(div);
+          });
+        }
+        var attCount = document.getElementById('attCountLabel'); if (attCount) attCount.textContent = String(att.length);
+
+        // fees
+        var pays = s.payments || [];
+        var paid = pays.reduce(function(sum,p){ return sum + (parseFloat(p.amount)||0); }, 0);
+        var total = parseFloat(s.totalFees||0) || 0;
+        var remain = Math.max(0, total - paid);
+        var payList = document.getElementById('paymentsList');
+        if (payList) {
+          payList.innerHTML = '';
+          pays.forEach(function(p){
+            var div = document.createElement('div');
+            div.textContent = (p.date||'') + ' – ' + (p.amount||'');
+            payList.appendChild(div);
+          });
+        }
+        var paidLbl = document.getElementById('feesPaidLabel'); if (paidLbl) paidLbl.textContent = String(paid);
+        var remLbl = document.getElementById('feesRemainLabel'); if (remLbl) remLbl.textContent = String(remain);
+      }
+
+      function collectFormToStudent() {
+        var s = {};
+        var g = function(i){ return document.getElementById(i); };
+        s.id = (g('stdId')&&g('stdId').value)||uid();
+        s.name = (g('stdName')&&g('stdName').value)||'';
+        s.father = (g('stdFather')&&g('stdFather').value)||'';
+        s.phone = (g('stdPhone')&&g('stdPhone').value)||'';
+        s.batch = (g('stdBatch')&&g('stdBatch').value)||'';
+        s.joinDate = (g('stdJoinDate')&&g('stdJoinDate').value)||'';
+        s.totalFees = parseFloat((g('stdTotalFees')&&g('stdTotalFees').value)||'0')||0;
+        s.notes = (g('stdNotes')&&g('stdNotes').value)||'';
+        var img = document.getElementById('stdDiplomaPreview');
+        s.diplomaDataUrl = img? img.src: '';
+        // existing for selected
+        var existing = stdState.list.find(function(x){ return x.id===s.id; });
+        if (existing) {
+          s.attendance = existing.attendance||[];
+          s.payments = existing.payments||[];
+        } else {
+          s.attendance = [];
+          s.payments = [];
+        }
+        return s;
+      }
+
+      function upsertCurrentStudent() {
+        var s = collectFormToStudent();
+        var idx = stdState.list.findIndex(function(x){ return x.id===s.id; });
+        if (idx>=0) stdState.list[idx] = s; else stdState.list.push(s);
+        saveStudentsToStorage();
+        renderStudentList(document.getElementById('stdSearch')? document.getElementById('stdSearch').value: '');
+        stdState.selectedId = s.id;
+        selectStudent(s.id);
+        var st = document.getElementById('stdStatus'); if (st) { st.textContent = '✅ Saved'; setTimeout(function(){ st.textContent=''; }, 1500); }
+      }
+
+      function deleteCurrentStudent() {
+        if (!stdState.selectedId) return;
+        if (!confirm('Delete this student?')) return;
+        stdState.list = stdState.list.filter(function(x){ return x.id!==stdState.selectedId; });
+        saveStudentsToStorage();
+        clearStudentForm();
+        renderStudentList(document.getElementById('stdSearch')? document.getElementById('stdSearch').value: '');
+        stdState.selectedId = null;
+      }
+
+      function markPresentToday() {
+        if (!stdState.selectedId) return;
+        var s = stdState.list.find(function(x){ return x.id===stdState.selectedId; });
+        if (!s) return;
+        var today = new Date();
+        var d = today.toISOString().slice(0,10);
+        s.attendance = s.attendance||[];
+        if (!s.attendance.includes(d)) s.attendance.push(d);
+        saveStudentsToStorage();
+        selectStudent(stdState.selectedId);
+      }
+
+      function addPayment() {
+        if (!stdState.selectedId) return;
+        var s = stdState.list.find(function(x){ return x.id===stdState.selectedId; });
+        if (!s) return;
+        var amtEl = document.getElementById('payAmount');
+        var amt = parseFloat(amtEl && amtEl.value || '0')||0;
+        if (amt<=0) return;
+        s.payments = s.payments||[];
+        s.payments.push({ amount: amt, date: new Date().toISOString().slice(0,10) });
+        amtEl.value='';
+        saveStudentsToStorage();
+        selectStudent(stdState.selectedId);
+      }
+
+      function exportSelectedStudent() {
+        if (!stdState.selectedId) return;
+        var s = stdState.list.find(function(x){ return x.id===stdState.selectedId; });
+        if (!s) return;
+        var jsonStr = JSON.stringify(s, null, 2);
+        var blob = new Blob([jsonStr], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = 'student-'+(s.id||'record')+'.json';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function handleStudentImport(file) {
+        var reader = new FileReader();
+        reader.onload = function(evt){
+          try {
+            var data = JSON.parse(evt.target.result);
+            if (data && data.id) {
+              var idx = stdState.list.findIndex(function(x){ return x.id===data.id; });
+              if (idx>=0) stdState.list[idx] = data; else stdState.list.push(data);
+              saveStudentsToStorage();
+              renderStudentList(document.getElementById('stdSearch')? document.getElementById('stdSearch').value: '');
+              stdState.selectedId = data.id; selectStudent(data.id);
+            }
+          } catch (e) {}
+        };
+        reader.readAsText(file);
+      }
+
+      function bindStudentsUI() {
+        loadStudentsFromStorage();
+        renderStudentList('');
+        var q = document.getElementById('stdSearch'); if (q) q.addEventListener('input', function(){ renderStudentList(q.value||''); });
+        var newBtn = document.getElementById('stdNewBtn'); if (newBtn) newBtn.addEventListener('click', function(){ clearStudentForm(); var idEl=document.getElementById('stdId'); if (idEl) idEl.value=uid(); stdState.selectedId=null; });
+        var delBtn = document.getElementById('stdDeleteBtn'); if (delBtn) delBtn.addEventListener('click', deleteCurrentStudent);
+        var expBtn = document.getElementById('stdExportBtn'); if (expBtn) expBtn.addEventListener('click', exportSelectedStudent);
+        var impBtn = document.getElementById('stdImportBtn'); if (impBtn) impBtn.addEventListener('click', function(){ var f=document.getElementById('stdImportFile'); if (f) f.click(); });
+        var impFile = document.getElementById('stdImportFile'); if (impFile) impFile.addEventListener('change', function(e){ var file=e.target.files[0]; if (file) handleStudentImport(file); impFile.value=''; });
+        var markBtn = document.getElementById('markPresentBtn'); if (markBtn) markBtn.addEventListener('click', function(){ upsertCurrentStudent(); markPresentToday(); });
+        var addPay = document.getElementById('addPaymentBtn'); if (addPay) addPay.addEventListener('click', function(){ upsertCurrentStudent(); addPayment(); });
+        var fileIn = document.getElementById('stdDiplomaFile'); if (fileIn) fileIn.addEventListener('change', function(e){ var file=e.target.files[0]; if (!file) return; var r=new FileReader(); r.onload=function(ev){ var img=document.getElementById('stdDiplomaPreview'); if (img) img.src=ev.target.result; }; r.readAsDataURL(file); });
+
+        // Fee Reminder SMS button – generate parents message into SMS Generator
+        var feeSmsBtn = document.getElementById('createFeeSmsBtn');
+        if (feeSmsBtn) {
+          feeSmsBtn.addEventListener('click', function () {
+            if (!stdState.selectedId) {
+              alert('Pehle koi student select karein.');
+              return;
+            }
+            var s = stdState.list.find(function(x){ return x.id===stdState.selectedId; });
+            if (!s) return;
+            var pays = s.payments || [];
+            var paid = pays.reduce(function(sum,p){ return sum + (parseFloat(p.amount)||0); }, 0);
+            var total = parseFloat(s.totalFees||0) || 0;
+            var remain = Math.max(0, total - paid);
+
+            var name = s.name || 'student';
+            var msg = 'Assalam o Alaikum,\n\n' +
+              'Aap ke bachay ' + name + ' ki fees ki detail yeh hai:\n' +
+              '- Total fees: ' + total + '\n' +
+              '- Paid: ' + paid + '\n' +
+              '- Baqi: ' + remain + '\n\n' +
+              'Meharbani kar ke mumkin ho to baqi fees ada karein.\n\nAL-Mehria Computer Academy, Makhdoompur Pahoran';
+
+            var smsBox = document.getElementById('adminSmsText');
+            if (smsBox) {
+              smsBox.value = msg;
+              try { localStorage.setItem('adminSmsText', smsBox.value || ''); } catch (e) {}
+            }
+
+            var smsStatus = document.getElementById('adminSmsStatus');
+            if (smsStatus) {
+              smsStatus.textContent = '✅ Fee reminder SMS tayar ho gaya.';
+              setTimeout(function(){ smsStatus.textContent=''; }, 2500);
+            }
+          });
+        }
+
+        // Auto-save on blur for main inputs
+        ['stdId','stdName','stdFather','stdPhone','stdBatch','stdJoinDate','stdTotalFees','stdNotes'].forEach(function(id){
+          var el=document.getElementById(id); if (el) el.addEventListener('blur', upsertCurrentStudent);
+        });
+
+        // Mic buttons for Students DB fields
+        if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+          var SRStd = window.SpeechRecognition || window.webkitSpeechRecognition;
+          function attachFieldMic(btnId, fieldId, mode) {
+            var btn = document.getElementById(btnId);
+            var field = document.getElementById(fieldId);
+            if (!btn || !field) return;
+            btn.addEventListener('click', function () {
+              try {
+                var recog = new SRStd();
+                var lang = window.selectedMicLang || 'en-US';
+                if (lang === 'pa-PK') lang = 'ur-PK';
+                recog.lang = lang;
+                recog.continuous = false;
+                recog.interimResults = false;
+                btn.classList.add('mic-active');
+                recog.onresult = function (event) {
+                  var transcript = '';
+                  for (var i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript + ' ';
+                  }
+                  transcript = transcript.trim();
+                  if (!transcript) return;
+                  if (mode === 'append' && field.value) {
+                    field.value += (field.value.endsWith(' ') ? '' : ' ') + transcript;
+                  } else {
+                    field.value = transcript;
+                  }
+                  upsertCurrentStudent();
+                };
+                recog.onend = function () {
+                  btn.classList.remove('mic-active');
+                };
+                recog.onerror = function () {
+                  btn.classList.remove('mic-active');
+                };
+                recog.start();
+              } catch (e) {}
+            });
+          }
+
+          attachFieldMic('stdIdMic','stdId','replace');
+          attachFieldMic('stdNameMic','stdName','replace');
+          attachFieldMic('stdFatherMic','stdFather','replace');
+          attachFieldMic('stdPhoneMic','stdPhone','replace');
+          attachFieldMic('stdBatchMic','stdBatch','replace');
+          attachFieldMic('stdJoinDateMic','stdJoinDate','replace');
+          attachFieldMic('stdTotalFeesMic','stdTotalFees','replace');
+          attachFieldMic('stdNotesMic','stdNotes','append');
+          attachFieldMic('payAmountMic','payAmount','replace');
+        }
+      }
+
+      bindStudentsUI();
+
+      // ====== ENGLISH → URDU NOTES TO PDF HELPER ======
+      var engNotesArea = document.getElementById('adminEngNotes');
+      var urduNotesArea = document.getElementById('adminUrduNotes');
+      var openTranslateBtn = document.getElementById('adminOpenTranslate');
+      var urduPdfBtn = document.getElementById('adminUrduPdf');
+      var pdfStatus = document.getElementById('adminPdfStatus');
+
+      // Load saved notes
+      try {
+        if (engNotesArea) {
+          var savedEng = localStorage.getItem('adminEngNotes');
+          if (savedEng) engNotesArea.value = savedEng;
+          engNotesArea.addEventListener('input', function () {
+            try { localStorage.setItem('adminEngNotes', engNotesArea.value || ''); } catch (e) {}
+          });
+        }
+        if (urduNotesArea) {
+          var savedUrdu = localStorage.getItem('adminUrduNotes');
+          if (savedUrdu) urduNotesArea.value = savedUrdu;
+          urduNotesArea.addEventListener('input', function () {
+            try { localStorage.setItem('adminUrduNotes', urduNotesArea.value || ''); } catch (e) {}
+          });
+        }
+      } catch (e) {}
+
+      if (openTranslateBtn && engNotesArea) {
+        openTranslateBtn.addEventListener('click', function () {
+          var txt = engNotesArea.value || '';
+          if (!txt) {
+            if (pdfStatus) { pdfStatus.textContent = 'پہلے اوپر English notes paste کریں.'; setTimeout(function(){ pdfStatus.textContent=''; }, 2500); }
+            return;
+          }
+          var url = 'https://translate.google.com/?sl=en&tl=ur&text=' + encodeURIComponent(txt);
+          window.open(url, '_blank');
+        });
+      }
+
+      if (urduPdfBtn && urduNotesArea) {
+        urduPdfBtn.addEventListener('click', function () {
+          var txt = urduNotesArea.value || '';
+          if (!txt) {
+            if (pdfStatus) { pdfStatus.textContent = 'پہلے نیچے Urdu notes likhen ya paste karein.'; setTimeout(function(){ pdfStatus.textContent=''; }, 2500); }
+            return;
+          }
+          // Simple approach: open a new window with plain text and trigger print dialog
+          var win = window.open('', '_blank');
+          if (!win) {
+            if (pdfStatus) { pdfStatus.textContent = 'Popup block ho gaya. Popup allow karein.'; setTimeout(function(){ pdfStatus.textContent=''; }, 3000); }
+            return;
+          }
+          var html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Urdu Notes</title>' +
+                     '<style>body{font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding:16px; font-size:14px; direction:rtl; text-align:right; white-space:pre-wrap;}</style>' +
+                     '</head><body>' + txt.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</body></html>';
+          win.document.open();
+          win.document.write(html);
+          win.document.close();
+          try {
+            win.focus();
+            win.print();
+          } catch (e) {}
+        });
+      }
+
+      // ====== QUICK ACTIONS ======
+      var quickDownloadBtn = document.getElementById('quickDownloadBackup');
+      var quickImportBtn = document.getElementById('quickImportBackup');
+      var quickImportFile = document.getElementById('quickImportFile');
+      var quickOpenDriveBtn = document.getElementById('quickOpenDrive');
+      var quickClearBtn = document.getElementById('quickClearData');
+      var quickStatus = document.getElementById('quickActionStatus');
+
+      // Download Backup (JSON)
+      if (quickDownloadBtn) {
+        quickDownloadBtn.addEventListener('click', function () {
+          var backupData = {
+            exportDate: new Date().toISOString(),
+            version: CURRENT_VERSION,
+            arenaUrl: DEFAULT_ARENA_URL,
+            adminSmsText: '',
+            adminVoiceNotes: '',
+            adminChangeLog: '',
+            adminZoomLevel: ''
+          };
+          try {
+            backupData.adminSmsText = localStorage.getItem('adminSmsText') || '';
+            backupData.adminVoiceNotes = localStorage.getItem('adminVoiceNotes') || '';
+            backupData.adminChangeLog = localStorage.getItem('adminChangeLog') || '';
+            backupData.adminZoomLevel = localStorage.getItem('adminZoomLevel') || '1';
+            backupData.adminStudentsList = localStorage.getItem('adminStudentsList') || '';
+            backupData.adminTeachersList = localStorage.getItem('adminTeachersList') || '';
+            backupData.adminBroadcastLinks = localStorage.getItem('adminBroadcastLinks') || '';
+          } catch (e) {}
+
+          var jsonStr = JSON.stringify(backupData, null, 2);
+          var blob = new Blob([jsonStr], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'academy-backup-' + new Date().toISOString().slice(0,10) + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+
+          if (quickStatus) {
+            quickStatus.textContent = '✅ Backup downloaded! Is file ko Google Drive / USB me rakhein.';
+            setTimeout(function () { quickStatus.textContent = ''; }, 4000);
+          }
+        });
+      }
+
+      // Import Backup (JSON)
+      if (quickImportBtn && quickImportFile) {
+        quickImportBtn.addEventListener('click', function () {
+          quickImportFile.click();
+        });
+
+        quickImportFile.addEventListener('change', function (e) {
+          var file = e.target.files[0];
+          if (!file) return;
+
+          var reader = new FileReader();
+          reader.onload = function (evt) {
+            try {
+              var data = JSON.parse(evt.target.result);
+              if (data.adminSmsText !== undefined) {
+                localStorage.setItem('adminSmsText', data.adminSmsText);
+                var smsArea = document.getElementById('adminSmsText');
+                if (smsArea) smsArea.value = data.adminSmsText;
+              }
+              if (data.adminVoiceNotes !== undefined) {
+                localStorage.setItem('adminVoiceNotes', data.adminVoiceNotes);
+                var voiceArea = document.getElementById('adminVoiceNotes');
+                if (voiceArea) voiceArea.value = data.adminVoiceNotes;
+              }
+              if (data.adminChangeLog !== undefined) {
+                localStorage.setItem('adminChangeLog', data.adminChangeLog);
+                var logArea = document.getElementById('adminChangeLog');
+                if (logArea) logArea.value = data.adminChangeLog;
+              }
+              if (data.adminZoomLevel) {
+                localStorage.setItem('adminZoomLevel', data.adminZoomLevel);
+              }
+              if (data.adminStudentsList !== undefined) {
+                localStorage.setItem('adminStudentsList', data.adminStudentsList);
+                var stArea = document.getElementById('adminStudentsList');
+                if (stArea) stArea.value = data.adminStudentsList;
+              }
+              if (data.adminTeachersList !== undefined) {
+                localStorage.setItem('adminTeachersList', data.adminTeachersList);
+                var thArea = document.getElementById('adminTeachersList');
+                if (thArea) thArea.value = data.adminTeachersList;
+              }
+              if (data.adminBroadcastLinks !== undefined) {
+                localStorage.setItem('adminBroadcastLinks', data.adminBroadcastLinks);
+                var bkArea = document.getElementById('adminBroadcastLinks');
+                if (bkArea) bkArea.value = data.adminBroadcastLinks;
+              }
+              if (quickStatus) {
+                quickStatus.textContent = '✅ Backup restore ho gaya! Sab data wapas aa gaya.';
+                setTimeout(function () { quickStatus.textContent = ''; }, 4000);
+              }
+            } catch (err) {
+              if (quickStatus) {
+                quickStatus.textContent = '❌ Invalid JSON file. Sahi backup file use karein.';
+                setTimeout(function () { quickStatus.textContent = ''; }, 4000);
+              }
+            }
+          };
+          reader.readAsText(file);
+          quickImportFile.value = '';
+        });
+      }
+
+      // Open Google Drive
+      if (quickOpenDriveBtn) {
+        quickOpenDriveBtn.addEventListener('click', function () {
+          window.open('https://drive.google.com/drive/my-drive', '_blank');
+          if (quickStatus) {
+            quickStatus.textContent = '☁️ Google Drive khul gaya. Wahan backup file upload karein.';
+            setTimeout(function () { quickStatus.textContent = ''; }, 4000);
+          }
+        });
+      }
+
+      // Clear Local Data
+      if (quickClearBtn) {
+        quickClearBtn.addEventListener('click', function () {
+          if (confirm('Kya aap sach me saara local data (SMS, Voice Notes, Change Log) delete karna chahte hain? Ye action undo nahi ho sakta.')) {
+            try {
+              localStorage.removeItem('adminSmsText');
+              localStorage.removeItem('adminVoiceNotes');
+              localStorage.removeItem('adminChangeLog');
+              localStorage.removeItem('adminZoomLevel');
+
+              var smsArea = document.getElementById('adminSmsText');
+              var voiceArea = document.getElementById('adminVoiceNotes');
+              var logArea = document.getElementById('adminChangeLog');
+              if (smsArea) smsArea.value = '';
+              if (voiceArea) voiceArea.value = '';
+              if (logArea) logArea.value = '';
+            } catch (e) {}
+
+            if (quickStatus) {
+              quickStatus.textContent = '🗑️ Saara local data delete ho gaya.';
+              setTimeout(function () { quickStatus.textContent = ''; }, 4000);
+            }
+          }
+        });
+      }
+
+      // Apply live button (sirf current session me)
+      var applyBtn = document.getElementById('adminApplyLive');
+      applyBtn.addEventListener('click', function () {
+        var newUrl = (urlInput.value || '').trim();
+        var newVer = (verInput.value || '').trim();
+        var newFooter = (footerInput.value || '').trim();
+        var newTitle = (titleInput && titleInput.value) ? titleInput.value.trim() : '';
+        var newDesc = (descInput && descInput.value) ? descInput.value.trim() : '';
+
+        if (newUrl) {
+          DEFAULT_ARENA_URL = newUrl;
+        }
+        if (newVer) {
+          CURRENT_VERSION = newVer;
+          var versionSpan = document.querySelector('footer span:first-child');
+          if (versionSpan) versionSpan.textContent = 'Version: ' + newVer + ' (single master file)';
+        }
+        if (newFooter) {
+          var footerSpan2 = document.querySelector('footer span:last-child');
+          if (footerSpan2) footerSpan2.textContent = newFooter;
+        }
+        if (newTitle) {
+          var headTitle = document.querySelector('head > title');
+          if (headTitle) headTitle.textContent = newTitle;
+        }
+        if (newDesc) {
+          var metaDescLive = document.querySelector('head > meta[name="description"]');
+          if (metaDescLive) metaDescLive.setAttribute('content', newDesc);
+        }
+      });
+
+      // Download updated index.html button
+      var downloadBtn = document.getElementById('adminDownloadFile');
+      downloadBtn.addEventListener('click', function () {
+        var newUrl = (urlInput.value || '').trim() || DEFAULT_ARENA_URL;
+        var newVer = (verInput.value || '').trim() || CURRENT_VERSION;
+        var newFooter = (footerInput.value || '').trim();
+        var newPwd = (pwdInput && pwdInput.value) ? pwdInput.value.trim() : '';
+        var newTitle = (titleInput && titleInput.value) ? titleInput.value.trim() : '';
+        var newDesc = (descInput && descInput.value) ? descInput.value.trim() : '';
+
+        // Read current document HTML and adjust key parts
+        var docHtml = document.documentElement.outerHTML;
+
+        // Replace DEFAULT_ARENA_URL in JS
+        docHtml = docHtml.replace(/var DEFAULT_ARENA_URL = '[^']*';/, "var DEFAULT_ARENA_URL = '" + newUrl.replace(/'/g, "\\'") + "';");
+
+        // Replace version text in footer
+        docHtml = docHtml.replace(/Version: [^<]*/, 'Version: ' + newVer + ' (single master file)');
+
+        // Replace footer second span text if provided
+        if (newFooter) {
+          docHtml = docHtml.replace(/<span class=\"hidden sm:inline\">[\s\S]*?<\/span>/, '<span class="hidden sm:inline">' + newFooter.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '<\/span>');
+        }
+
+        // Replace <title>
+        if (newTitle) {
+          docHtml = docHtml.replace(/<title>[\s\S]*?<\/title>/, '<title>' + newTitle.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '<\/title>');
+        }
+
+        // Replace meta description
+        if (newDesc) {
+          docHtml = docHtml.replace(/<meta name=\"description\" content=\"[\s\S]*?\" \/>/, '<meta name="description" content="' + newDesc.replace(/"/g,'&quot;') + '" \/>');
+        }
+
+        // Replace admin password if provided
+        if (newPwd) {
+          docHtml = docHtml.replace(/var CONTROL_PANEL_PASSWORD = '[^']*';/, "var CONTROL_PANEL_PASSWORD = '" + newPwd.replace(/'/g, "\\'") + "';");
+        }
+
+        var blob = new Blob([docHtml], { type: 'text/html' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      // Voice notes (blue box) setup
+      var voiceArea = document.getElementById('adminVoiceNotes');
+      var voiceStartBtn = document.getElementById('adminVoiceStart');
+      var voiceStopBtn = document.getElementById('adminVoiceStop');
+      var voiceClearBtn = document.getElementById('adminVoiceClear');
+      var voiceStatus = document.getElementById('adminVoiceStatus');
+      var recognition = null;
+
+      // Load saved voice notes from localStorage
+      if (voiceArea) {
+        try {
+          var savedVoice = localStorage.getItem('adminVoiceNotes');
+          if (savedVoice) voiceArea.value = savedVoice;
+        } catch (e) {}
+      }
+
+      function saveVoiceNotes() {
+        if (!voiceArea) return;
+        try {
+          localStorage.setItem('adminVoiceNotes', voiceArea.value || '');
+        } catch (e) {}
+      }
+
+      if (voiceArea) {
+        voiceArea.addEventListener('input', saveVoiceNotes);
+      }
+
+      // Setup Web Speech API (agar available ho)
+      if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SR();
+        // Language controlled by global selectedMicLang (EN / UR / PA)
+        // Punjabi (pa-PK) ko engine ke liye Urdu (ur-PK) par map karte hain
+        var initialLang = window.selectedMicLang || 'en-US';
+        recognition.lang = (initialLang === 'pa-PK') ? 'ur-PK' : initialLang;
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onstart = function () {
+          if (voiceStatus) voiceStatus.textContent = '🔴 Listening...';
+          if (voiceStartBtn) voiceStartBtn.classList.add('mic-active');
+        };
+        recognition.onerror = function () {
+          if (voiceStatus) voiceStatus.textContent = '❌ Mic error. Dubara try karein.';
+          if (voiceStartBtn) voiceStartBtn.classList.remove('mic-active');
+        };
+        recognition.onend = function () {
+          if (voiceStatus) voiceStatus.textContent = '⏹️ Mic stopped.';
+          if (voiceStartBtn) voiceStartBtn.classList.remove('mic-active');
+        };
+        recognition.onresult = function (event) {
+          var finalTranscript = '';
+          for (var i = event.resultIndex; i < event.results.length; i++) {
+            if (event.results[i].isFinal) {
+              finalTranscript += event.results[i][0].transcript + ' ';
+            }
+          }
+          if (finalTranscript && voiceArea) {
+            if (voiceArea.value && !voiceArea.value.endsWith('\n')) {
+              voiceArea.value += '\n';
+            }
+            voiceArea.value += finalTranscript.trim();
+            saveVoiceNotes();
+          }
+        };
+      } else {
+        if (voiceStatus) {
+          voiceStatus.textContent = 'Is browser me voice recognition nahi hai.';
+        }
+      }
+
+      if (voiceStartBtn) {
+        voiceStartBtn.addEventListener('click', function () {
+          if (recognition) {
+            try {
+              recognition.start();
+              if (voiceStatus) voiceStatus.textContent = '🔴 Listening...';
+              voiceStartBtn.classList.add('mic-active');
+            } catch (e) {}
+          } else if (voiceStatus) {
+            voiceStatus.textContent = 'Is browser me voice recognition nahi hai.';
+          }
+        });
+      }
+
+      if (voiceStopBtn) {
+        voiceStopBtn.addEventListener('click', function () {
+          if (recognition) {
+            try {
+              recognition.stop();
+            } catch (e) {}
+          }
+        });
+      }
+
+      if (voiceClearBtn && voiceArea) {
+        voiceClearBtn.addEventListener('click', function () {
+          voiceArea.value = '';
+          saveVoiceNotes();
+        });
+      }
+
+      // Deployment Box mic shortcut (Mic button inside Deployment Box)
+      var deployMicBtn = document.getElementById('adminDeployMic');
+      if (deployMicBtn && voiceStartBtn) {
+        deployMicBtn.addEventListener('click', function () {
+          // Blue box mic ko hi trigger karte hain
+          voiceStartBtn.click();
+          if (voiceStatus) {
+            voiceStatus.textContent = '🔴 Deployment notes sun rahe hain...';
+          }
+        });
+      }
+
+      // SMS Generator: localStorage + copy + mic
+      var smsArea = document.getElementById('adminSmsText');
+      var smsCopyBtn = document.getElementById('adminSmsCopy');
+      var smsMicBtn = document.getElementById('adminSmsMic');
+      var smsStatus = document.getElementById('adminSmsStatus');
+      var smsRecognition = null;
+
+      // Parents SMS templates buttons
+      var smsTplAttendanceBtn = document.getElementById('smsTplAttendance');
+      var smsTplFeesBtn = document.getElementById('smsTplFees');
+      var smsTplTestBtn = document.getElementById('smsTplTest');
+
+      function setSmsTemplate(text) {
+        if (!smsArea) return;
+        smsArea.value = text;
+        try {
+          localStorage.setItem('adminSmsText', smsArea.value || '');
+        } catch (e) {}
+      }
+
+      if (smsTplAttendanceBtn) {
+        smsTplAttendanceBtn.addEventListener('click', function () {
+          setSmsTemplate('Assalam o Alaikum,\n\nAap ke bachay ki attendance report:\n- Aaj present hai.\n- Overall attendance behtar rakhne ke liye rozana waqt par bhejein.\n\nAL-Mehria Computer Academy, Makhdoompur Pahoran');
+        });
+      }
+      if (smsTplFeesBtn) {
+        smsTplFeesBtn.addEventListener('click', function () {
+          setSmsTemplate('Assalam o Alaikum,\n\nYeh ek friendly fee reminder hai.\nMazid tafseel ke liye academy se rabta karein.\n\nAL-Mehria Computer Academy, Makhdoompur Pahoran');
+        });
+      }
+      if (smsTplTestBtn) {
+        smsTplTestBtn.addEventListener('click', function () {
+          setSmsTemplate('Assalam o Alaikum,\n\nAap ke bachay ka test / imtehan qareeb hai.\nMeherbani kar ke usko revision aur tayari ke liye waqt dein.\n\nAL-Mehria Computer Academy, Makhdoompur Pahoran');
+        });
+      }
+
+      // Load saved SMS text
+      if (smsArea) {
+        try {
+          var savedSms = localStorage.getItem('adminSmsText');
+          if (savedSms) smsArea.value = savedSms;
+        } catch (e) {}
+        smsArea.addEventListener('input', function () {
+          try {
+            localStorage.setItem('adminSmsText', smsArea.value || '');
+          } catch (e) {}
+        });
+      }
+
+      // Copy SMS text
+      if (smsCopyBtn && smsArea) {
+        smsCopyBtn.addEventListener('click', function () {
+          var text = smsArea.value || '';
+          if (!text) return;
+          var done = false;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              done = true;
+              if (smsStatus) smsStatus.textContent = '✅ SMS copied!';
+            }).catch(function () {
+              if (smsStatus) smsStatus.textContent = '❌ Copy failed.';
+            });
+          }
+          if (!done) {
+            try {
+              var temp = document.createElement('textarea');
+              temp.value = text;
+              document.body.appendChild(temp);
+              temp.select();
+              document.execCommand('copy');
+              document.body.removeChild(temp);
+              if (smsStatus) smsStatus.textContent = '✅ SMS copied!';
+            } catch (e) {
+              if (smsStatus) smsStatus.textContent = '❌ Copy failed.';
+            }
+          }
+          setTimeout(function () {
+            if (smsStatus) smsStatus.textContent = '';
+          }, 2000);
+        });
+      }
+
+      // SMS mic using Web Speech API (separate instance)
+      if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+        var SmsSR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        smsRecognition = new SmsSR();
+        // SMS mic language also follows global selectedMicLang
+        // Punjabi (pa-PK) ko engine ke liye Urdu (ur-PK) par map karte hain
+        var smsInitialLang = window.selectedMicLang || 'en-US';
+        smsRecognition.lang = (smsInitialLang === 'pa-PK') ? 'ur-PK' : smsInitialLang;
+        smsRecognition.continuous = false;
+        smsRecognition.interimResults = false;
+
+        smsRecognition.onstart = function () {
+          if (smsStatus) smsStatus.textContent = '🔴 SMS sun rahe hain...';
+          if (smsMicBtn) smsMicBtn.classList.add('mic-active');
+        };
+        smsRecognition.onerror = function () {
+          if (smsStatus) smsStatus.textContent = '❌ SMS mic error.';
+          if (smsMicBtn) smsMicBtn.classList.remove('mic-active');
+        };
+        smsRecognition.onend = function () {
+          if (smsStatus) smsStatus.textContent = '';
+          if (smsMicBtn) smsMicBtn.classList.remove('mic-active');
+        };
+        smsRecognition.onresult = function (event) {
+          var transcript = '';
+          for (var i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript + ' ';
+          }
+          transcript = transcript.trim();
+          if (transcript && smsArea) {
+            if (smsArea.value && !smsArea.value.endsWith('\n')) {
+              smsArea.value += '\n';
+            }
+            smsArea.value += transcript;
+            try {
+              localStorage.setItem('adminSmsText', smsArea.value || '');
+            } catch (e) {}
+          }
+        };
+      }
+
+      if (smsMicBtn) {
+        smsMicBtn.addEventListener('click', function () {
+          if (smsRecognition) {
+            try {
+              smsRecognition.start();
+              smsMicBtn.classList.add('mic-active');
+            } catch (e) {}
+          } else if (smsStatus) {
+            smsStatus.textContent = 'Is browser me SMS mic nahi hai.';
+            setTimeout(function () {
+              if (smsStatus) smsStatus.textContent = '';
+            }, 2000);
+          }
+        });
+      }
+    }
+
+    function openAdminPanelDrawer() {
+      ensureAdminDrawerExists();
+      var drawer = document.getElementById('adminDrawer');
+      if (drawer) {
+        drawer.classList.remove('translate-x-full');
+      }
+    }
+
+    // Simple digital clock (local time)
+    function startDigitalClock() {
+      var clockEl = document.getElementById('digitalClock');
+      if (!clockEl) return;
+      function updateClock() {
+        var now = new Date();
+        var h = String(now.getHours()).padStart(2, '0');
+        var m = String(now.getMinutes()).padStart(2, '0');
+        var s = String(now.getSeconds()).padStart(2, '0');
+        clockEl.textContent = h + ':' + m + ':' + s;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+    }
+
+    // Ramzan calendar helper: load/save + auto times for Khanewal via AlAdhan API
+    function initRamzanCalendar() {
+      var sehriInput = document.getElementById('ramzanSehri');
+      var iftarInput = document.getElementById('ramzanIftar');
+      var todayLabel = document.getElementById('ramzanTodayLabel');
+      if (!sehriInput || !iftarInput) return;
+
+      // Load from localStorage first
+      try {
+        var savedSehri = localStorage.getItem('ramzanSehri');
+        var savedIftar = localStorage.getItem('ramzanIftar');
+        if (savedSehri) sehriInput.value = savedSehri;
+        if (savedIftar) iftarInput.value = savedIftar;
+      } catch (e) {}
+
+      // Save on manual change
+      sehriInput.addEventListener('input', function () {
+        try { localStorage.setItem('ramzanSehri', sehriInput.value || ''); } catch (e) {}
+      });
+      iftarInput.addEventListener('input', function () {
+        try { localStorage.setItem('ramzanIftar', iftarInput.value || ''); } catch (e) {}
+      });
+
+      // Set today's date label (Gregorian)
+      if (todayLabel) {
+        var now = new Date();
+        var opts = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+        todayLabel.textContent = now.toLocaleDateString('en-GB', opts);
+      }
+
+      // Fetch approximate Fajr/Maghrib for Khanewal, Pakistan (method=1)
+      try {
+        fetch('https://api.aladhan.com/v1/timingsByCity?city=Khanewal&country=Pakistan&method=1')
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            if (!data || !data.data || !data.data.timings) return;
+            var t = data.data.timings;
+            var fajr = (t.Fajr || '').slice(0,5);      // Sehri end
+            var maghrib = (t.Maghrib || '').slice(0,5); // Iftar
+
+            if (fajr) {
+              sehriInput.value = fajr;
+              try { localStorage.setItem('ramzanSehri', fajr); } catch (e) {}
+            }
+            if (maghrib) {
+              iftarInput.value = maghrib;
+              try { localStorage.setItem('ramzanIftar', maghrib); } catch (e) {}
+            }
+
+            // Hijri date info (optional)
+            if (todayLabel && data.data.date && data.data.date.hijri) {
+              var h = data.data.date.hijri;
+              todayLabel.textContent += ' | ' + h.date + ' ' + (h.month && h.month.en ? h.month.en : '') + ' ' + h.year + ' AH';
+            }
+          })
+          .catch(function () {
+            // Silent fail, manual entries remain
+          });
+      } catch (e) {
+        // Network/API not available – ignore
+      }
+    }
+
+    window.addEventListener('load', function () {
+      // Start digital clock
+      startDigitalClock();
+      // Init Ramzan calendar (Khanewal auto times + localStorage)
+      initRamzanCalendar();
+
+      // Header ke Deployment Login button ko password prompt se jodna
+      var adminBtn = document.getElementById('adminLoginButton');
+      if (adminBtn) {
+        adminBtn.addEventListener('click', function () {
+          openPasswordPrompt();
+        });
+      }
+
+      // Session auto-unlock disabled: always require password on each open
+      try {
+        sessionStorage.removeItem('adminUnlocked');
+      } catch (e) {}
+
+      // URL-based admin access (?admin=1) – yahan se bhi password prompt khul sakta hai
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('admin') === '1') {
+          openPasswordPrompt();
+        }
+      } catch (e) {}
+
+      // Secret tap on Bismillah (5 clicks) to open admin prompt
+      var secret = document.getElementById('secretAdminTrigger');
+      if (secret) {
+        var tapCount = 0;
+        var lastTapTime = 0;
+        secret.addEventListener('click', function () {
+          var now = Date.now();
+          // Reset if more than 2 seconds gap
+          if (now - lastTapTime > 2000) {
+            tapCount = 0;
+          }
+          lastTapTime = now;
+          tapCount++;
+          if (tapCount >= 5) {
+            tapCount = 0;
+            openPasswordPrompt();
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
